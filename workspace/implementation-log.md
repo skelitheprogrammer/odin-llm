@@ -31,3 +31,22 @@ Skill corrections applied after verification:
 - `skills/odin-optimize`: `@force_inline` (was miswritten `#force_inline` / "intrinsics builtins (must)").
 - `skills/odin-sdl3`: rewrote State/Notes — bindings are prefix-less (`Init`, `CreateWindow`, `GetError`; no `SDL_*`, no `GetVersionMajor/Minor`, no `GetWindowDisplay`); distinct bit_set flag usage; added renderer/texture + display APIs.
 - `skills/odin-directives`, `skills/odin-attributes`, `skills/odin-testing`: verified as written, no changes.
+
+## Step 14 — headless extension smoke tests (pi 1.8.0, `--mode json --no-session -ne -ns`)
+
+Model pinned `rustingstrata/Qwen4-35B-A3B-GSQ-RCO-IQ2_S`, `--thinking off`. Raw event
+streams preserved under gitignored `workspace/bench/runs/`.
+
+| Test | Result |
+|---|---|
+| `odin_decl` show core:fmt/println | PASS — real stdlib decl returned (`/usr/lib/odin/core/fmt/fmt_js.odin:71:1`), exitCode 0, 145 ms |
+| `odin` check -file workspace/anchor-probes/mem.odin | PASS — "Status: Success", exit 0, elapsed 0.2 s, durationMs 166 |
+| `odin` timeout path (PATH-shadowed stub `exec sleep 60`, timeoutSec=1) | PASS — "Timed out after 1s (process terminated)", elapsed 1.0 s, durationMs 1005, signal SIGTERM, timedOut true |
+| `odin_lang_overview_toc` + `_section(1)` | PASS — TOC ids resolve; section 1 = Introduction with real overview text |
+| `odin_lang_overview_toc` with cache absent (cache moved aside) | PASS — human-fixable stop message pointing to `/odin-fetch-overview`/install.sh; cache restored afterwards |
+
+Notes:
+- The first timeout attempt exposed a shell artifact (bash stub forking `sleep` kept stdio
+  pipes open, delaying `close` to 60 s) — not an extension bug; fixed by using `exec sleep`
+  in the stub. Real `odin` invocations terminate cleanly.
+- Skill probes all compile clean (step 13 evidence).
