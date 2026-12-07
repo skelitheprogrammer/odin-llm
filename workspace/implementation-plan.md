@@ -150,7 +150,7 @@ gitignored paths (`.build/`, cache under `workspace/`) to avoid pollution.
 ### Phase D — Docs & reporting
 - [x] Update `README.md` (install, loader, docs, odecl, benchmark usage; attributions + license notes)
 - [x] Sync `workspace/plan.md`; maintain `workspace/implementation-log.md` per task
-- [ ] Write `workspace/implementation-report.md` (16 required sections + concise summary)
+- [x] Write `workspace/implementation-report.md` (16 required sections + concise summary)
 - [ ] Final verification sweep: re-run available tests; confirm feature-branch status clean
 - [ ] Merge `feat/qwen4-odin-env` into `main` locally (no push); confirm `main` status clean
 
