@@ -9,7 +9,9 @@ Done this round:
 - install.sh verified (11 symlinks); uninstall.sh verified removal.
 
 Open (for future sessions):
-- EBNF grammar research artifact: workspace/odin.ebnf (Odin EBNF) — GBNF conversion not produced; judged not needed for skills.
+- Unverified skill anchors (documented, not compile-checked): core:math log_f64 etc. via pkg docs; core:mem API shapes; core:fmt verbs. (math binomial passed smoke; core:fmt print routines verified by compile.)
+- evals.json cases 3 (union-shared-nil) and 4 (foreign-c-binding) are defined but not yet run/verified (only eval-1 primes-fmt and eval-2 testing-helper have results).
+- EBNF grammar research artifact: workspace/odin.ebnf (Odin EBNF) — GBNF conversion not produced; judged not needed for skills; removed from disk (recoverable from tarball).
 - Examples/demo.odin: not vendored into skills; skills reference official docs/examples instead.
 
 ## Eval loop (iteration-1) - 2026-12-07
@@ -37,4 +39,4 @@ Open (for future sessions):
 - .gitignore excludes dev/local cruft: .pi/ (pi tooling + vendored node_modules), __pycache__/*.pyc, build artifacts, .DS_Store.
 - Removed from disk (recoverable from the tarball): workspace/odin.ebnf (unrelated ODIN-L grammar, not Odin), workspace/skill-snapshot (outdated baseline), workspace/iteration-1 (eval logs).
 - Release commit set (21 files): skills/, extensions/odin.ts, install.sh, uninstall.sh, evals/, workspace/{plan.md, eval-notes.md, eval_tools/}, .gitignore. (prompt.md — the internal dev brief — removed from the release.)
-- Verified: fresh clone to /tmp contains all 22 release files; .pi/, iteration-1, skill-snapshot, odin.ebnf absent.
+- Verified: fresh clone to /tmp contains all 21 release files; .pi/, iteration-1, skill-snapshot, odin.ebnf absent.
