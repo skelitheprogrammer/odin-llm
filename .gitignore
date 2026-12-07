@@ -11,6 +11,14 @@ __pycache__/
 
 # Build artifacts
 main
+.build/
+
+# Generated docs cache (fetched Odin Overview markdown)
+workspace/odin-docs/
+
+# Benchmark run outputs (transcripts, metrics, grading)
+workspace/bench/runs/
+workspace/bench/agents/
 
 # OS cruft
 .DS_Store

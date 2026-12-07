@@ -15,5 +15,5 @@ description: core:mem package — explicit allocations, buffers, arena. Use for 
 - `mem.DEFAULT_ALIGNMENT`.
 - Slice ops via dynamic arrays: `make`/`delete`/`len`/`cap`/`reserve`/`shrink`. Prefer dynamic arrays over manual allocation when ergonomics matter.
 - `arena`: allocate short-lived batch; `defer` NOT required (reset via arena_free_all).
-- `new`/`free` for single addresses.
+- `mem.new(T)` returns `(value, Allocator_Error)` — handle both; pair with `mem.free(ptr)`.
 - Allocators are runtime context; `context.allocator` for default; overrides propagate.

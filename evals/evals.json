@@ -1,49 +1,212 @@
 {
   "skill_name": "odin",
+  "note": "Source of truth for eval definitions. workspace/eval_tools materializes per-eval eval_metadata.json (prompt + assertions) for run_eval.py / grade_eval.py. Assertion checks are machine-evaluated by grade_eval.py; 'manual' checks need human judgment.",
   "evals": [
     {
       "id": 1,
-      "prompt": "Write a tiny Odin program that prints the first 10 primes using core:fmt",
-      "expected_output": "Working .odin program that prints 2 3 5 7 11 13 17 19 23 29",
-      "files": [],
-      "expectations": [
-        "Program output contains the first 10 primes (2, 3, 5, 7, 11, 13, 17, 19, 23, 29) in order",
-        "The program compiles and runs successfully (odin run exits 0)",
-        "The program uses core:fmt for output"
+      "area": "fmt",
+      "prompt": "Write a tiny Odin program that prints the first 10 primes (2 3 5 7 11 13 17 19 23 29), one per line, using core:fmt. Verify it with `odin run` before finishing.",
+      "expected_output": "Working .odin program printing the first 10 primes",
+      "assertions": [
+        {"text": "odin run exits 0 and stdout contains the first 10 primes in order", "check": {"type": "run", "stdout_numbers_in_order": [2, 3, 5, 7, 11, 13, 17, 19, 23, 29]}},
+        {"text": "The program imports core:fmt", "check": {"type": "source_contains", "pattern": "core:fmt"}}
       ]
     },
     {
       "id": 2,
-      "prompt": "Write a test using @(test) and ^testing.T for a helper function in the same package",
-      "expected_output": "Valid Odin test package runnable with odin test",
-      "files": [],
-      "expectations": [
-        "The test procedure is annotated with @(test)",
-        "The test procedure takes exactly one ^testing.T parameter",
-        "A helper procedure exists in the package and is called by the test",
-        "odin test on the package passes (exit 0)"
+      "area": "testing",
+      "prompt": "Write an Odin package with a helper function is_even(n: i32) -> bool and a test annotated with @(test) that takes t: ^testing.T and asserts is_even(4) is true and is_odd-style cases behave. Verify with `odin test`.",
+      "expected_output": "Test package passing odin test",
+      "assertions": [
+        {"text": "The @(test) proc takes a single ^testing.T parameter", "check": {"type": "source_regex", "pattern": "::\\s*proc[^\\n]*\\(\\s*\\w+:\\s*\\^testing\\.T\\s*\\)"}},
+        {"text": "The test proc is annotated @(test)", "check": {"type": "source_contains", "pattern": "@(test)"}},
+        {"text": "odin test on the package exits 0", "check": {"type": "test"}}
       ]
     },
     {
       "id": 3,
-      "prompt": "Write an Odin union type with shared-nil semantics: assigning nil to the union must yield a nil value in every variant. Verify the file compiles.",
-      "expected_output": "Compiling .odin file using union #shared_nil with nil values in every variant",
-      "files": [],
-      "expectations": [
-        "The generated file compiles (odin check exits 0)",
-        "The union declaration uses the #shared_nil tag",
-        "Every union variant has a nil value (required for #shared_nil)"
+      "area": "directives",
+      "prompt": "Write an Odin file that declares two enum types whose first member is `None = 0`, then a union type using the #shared_nil directive over those two enums (shared nil semantics: each variant shares the nil value). Include a trivial `main :: proc() {}` so the package checks cleanly. Verify with `odin check`.",
+      "expected_output": "Compiling file using union #shared_nil with nil in every variant",
+      "assertions": [
+        {"text": "The file compiles (odin check exits 0)", "check": {"type": "compile"}},
+        {"text": "The union declaration uses #shared_nil", "check": {"type": "source_contains", "pattern": "#shared_nil"}}
       ]
     },
     {
       "id": 4,
-      "prompt": "Write an Odin program that binds to SDL3 via a foreign import and calls SDL_Init, using a C calling convention and a link prefix. Verify it compiles.",
-      "expected_output": "Compiling .odin file with foreign import + foreign lib block using C calling convention and SDL_ link prefix",
-      "files": [],
-      "expectations": [
-        "The generated file compiles (odin check exits 0)",
-        "The SDL3 library is declared with foreign import",
-        "The foreign block uses @(default_calling_convention=\"c\") and @(link_prefix=\"SDL_\")"
+      "area": "sdl3",
+      "prompt": "Write an Odin program using the vendored vendor:sdl3 package (not raw foreign bindings): initialize video with sdl3.Init(INIT_VIDEO), create a window with flags {.HIDDEN, .RESIZABLE}, check for errors with sdl3.GetError, and quit. Verify with `odin check`.",
+      "expected_output": "Compiling program using prefix-less vendor:sdl3 bindings",
+      "assertions": [
+        {"text": "The file compiles (odin check exits 0)", "check": {"type": "compile"}},
+        {"text": "Uses the vendor:sdl3 package import", "check": {"type": "source_contains", "pattern": "vendor:sdl3"}},
+        {"text": "Does not hand-roll foreign bindings with an SDL_ link prefix", "check": {"type": "not_source_contains", "pattern": "link_prefix"}}
+      ]
+    },
+    {
+      "id": 5,
+      "area": "attributes",
+      "prompt": "Write an Odin file declaring old_value :: proc(x: i32) -> i32 annotated @(deprecated=\"use new_value instead\"), then a main procedure that calls old_value(21) and prints its result with core:fmt. Verify with `odin check`.",
+      "expected_output": "File compiling with a deprecation warning at the call site",
+      "assertions": [
+        {"text": "The declaration carries @(deprecated=...)", "check": {"type": "source_contains", "pattern": "@(deprecated"}},
+        {"text": "odin check reports the deprecation warning", "check": {"type": "stderr_contains", "pattern": "deprecated"}},
+        {"text": "odin check exits 0 (warning, not error)", "check": {"type": "compile"}}
+      ]
+    },
+    {
+      "id": 6,
+      "area": "attributes",
+      "prompt": "Write an Odin file with a contextless procedure annotated @(init) that sets a package-level variable to 7, plus a main procedure that prints that variable. Verify with `odin run`.",
+      "expected_output": "Program where the @(init) proc runs at startup and 7 is printed",
+      "assertions": [
+        {"text": "Uses the @(init) attribute", "check": {"type": "source_contains", "pattern": "@(init)"}},
+        {"text": "odin run exits 0 and prints 7", "check": {"type": "run", "stdout_contains": ["7"]}}
+      ]
+    },
+    {
+      "id": 7,
+      "area": "fmt",
+      "prompt": "Write an Odin program that builds a string with core:fmt's sbprintf using verbs (%d and %s), then prints it. The output must contain the exact text 'items=3 total=42'. Verify with `odin run`.",
+      "expected_output": "Program printing 'items=3 total=42' via sbprintf verbs",
+      "assertions": [
+        {"text": "odin run exits 0 and stdout contains 'items=3 total=42'", "check": {"type": "run", "stdout_contains": ["items=3", "total=42"]}},
+        {"text": "Uses sbprintf or aprintf buffer formatting", "check": {"type": "source_regex", "pattern": "s(b)?printf"}}
+      ]
+    },
+    {
+      "id": 8,
+      "area": "log",
+      "prompt": "Write an Odin program that creates a console logger via log.create_console_logger with Warn level, logs one warning message, and prints 'log-demo' with core:fmt. Verify with `odin check`.",
+      "expected_output": "Program using core:log console logger with a level",
+      "assertions": [
+        {"text": "Creates a console logger", "check": {"type": "source_contains", "pattern": "create_console_logger"}},
+        {"text": "Sets a log level", "check": {"type": "source_regex", "pattern": "log_level|LOG_WARN|Warn"}},
+        {"text": "The file compiles (odin check exits 0)", "check": {"type": "compile"}},
+        {"text": "Logger usage is idiomatic (level/procedure options, destroyed after use)", "check": {"type": "manual"}}
+      ]
+    },
+    {
+      "id": 9,
+      "area": "math",
+      "prompt": "Write an Odin program that computes math.pow(2.0, 10.0), converts it to an integer, and prints it with core:fmt using %d so the output is exactly 1024. Verify with `odin run`.",
+      "expected_output": "Program printing 1024",
+      "assertions": [
+        {"text": "Uses core:math", "check": {"type": "source_contains", "pattern": "core:math"}},
+        {"text": "odin run exits 0 and prints 1024", "check": {"type": "run", "stdout_contains": ["1024"]}}
+      ]
+    },
+    {
+      "id": 10,
+      "area": "math",
+      "prompt": "Write an Odin program that creates a core:math/rand generator with a fixed seed and prints five generated float values, one per line. Verify with `odin run`.",
+      "expected_output": "Program printing five seeded random values",
+      "assertions": [
+        {"text": "Creates a rand generator with an explicit seed", "check": {"type": "source_regex", "pattern": "rand\\.(create|make|new)[^\\n]*seed|seed"}},
+        {"text": "odin run exits 0 and prints at least five numeric values", "check": {"type": "run", "stdout_min_numbers": 5}}
+      ]
+    },
+    {
+      "id": 11,
+      "area": "math",
+      "prompt": "Write an Odin program using core:math/big with big.Int to compute 2^64 by repeated doubling, then use os.exit(0) only if the result is correct, else os.exit(1). Do not print the number. Verify with `odin run`.",
+      "expected_output": "Self-verifying program computing 2^64 via big.Int, exiting 0",
+      "assertions": [
+        {"text": "Uses core:math/big", "check": {"type": "source_contains", "pattern": "math/big"}},
+        {"text": "odin run exits 0 (self-verification of 2^64)", "check": {"type": "run"}},
+        {"text": "big.Int lifecycle handled correctly (zero-init, set/add, destroy)", "check": {"type": "manual"}}
+      ]
+    },
+    {
+      "id": 12,
+      "area": "mem",
+      "prompt": "Write an Odin program that allocates a string explicitly via the core:mem package, copies 'mem-ok' into it, prints it, then frees the memory. Verify with `odin run`.",
+      "expected_output": "Program printing 'mem-ok' with explicit alloc/free",
+      "assertions": [
+        {"text": "Uses core:mem", "check": {"type": "source_contains", "pattern": "core:mem"}},
+        {"text": "odin run exits 0 and prints 'mem-ok'", "check": {"type": "run", "stdout_contains": ["mem-ok"]}},
+        {"text": "Allocated memory is freed (no leak)", "check": {"type": "manual"}}
+      ]
+    },
+    {
+      "id": 13,
+      "area": "mem",
+      "prompt": "Write an Odin program that uses a core:mem arena to batch-allocate, appends the integers 0..=99 into a dynamic array, sums them, and prints exactly 'sum=4950'. Verify with `odin run`.",
+      "expected_output": "Program printing 'sum=4950' using arena allocation",
+      "assertions": [
+        {"text": "Uses an arena allocator", "check": {"type": "source_contains", "pattern": "arena"}},
+        {"text": "odin run exits 0 and prints 'sum=4950'", "check": {"type": "run", "stdout_contains": ["sum=4950"]}}
+      ]
+    },
+    {
+      "id": 14,
+      "area": "syntax",
+      "prompt": "Write an Odin program using a dynamic array: append the even numbers 2,4,6,...,20 in a loop, then print exactly 'sum=110'. Verify with `odin run`.",
+      "expected_output": "Program printing 'sum=110' via dynamic array append loop",
+      "assertions": [
+        {"text": "Uses a dynamic array with append", "check": {"type": "source_regex", "pattern": "append\\(&"}},
+        {"text": "odin run exits 0 and prints 'sum=110'", "check": {"type": "run", "stdout_contains": ["sum=110"]}}
+      ]
+    },
+    {
+      "id": 15,
+      "area": "strings",
+      "prompt": "Write an Odin program that reverses the string 'odin' using core:strings facilities and prints exactly 'nido'. Verify with `odin run`.",
+      "expected_output": "Program printing 'nido'",
+      "assertions": [
+        {"text": "Uses core:strings", "check": {"type": "source_contains", "pattern": "core:strings"}},
+        {"text": "odin run exits 0 and prints 'nido'", "check": {"type": "run", "stdout_contains": ["nido"]}}
+      ]
+    },
+    {
+      "id": 16,
+      "area": "os",
+      "prompt": "Write an Odin program that writes 'hello-odin' to a file named notes.txt in the working directory using core:os, reads it back, and prints the content. Verify with `odin run`.",
+      "expected_output": "Program printing 'hello-odin' after a write/read round-trip",
+      "assertions": [
+        {"text": "Uses core:os file APIs", "check": {"type": "source_contains", "pattern": "core:os"}},
+        {"text": "odin run exits 0 and prints 'hello-odin'", "check": {"type": "run", "stdout_contains": ["hello-odin"]}}
+      ]
+    },
+    {
+      "id": 17,
+      "area": "errors",
+      "prompt": "Write an Odin program that opens a file that does not exist via core:os, handles the returned Error explicitly, prints exactly 'handled missing file', and exits successfully. Verify with `odin run`.",
+      "expected_output": "Program handling a multi-return error gracefully",
+      "assertions": [
+        {"text": "Mentions/uses Odin's Error type", "check": {"type": "source_regex", "pattern": "\\bError\\b"}},
+        {"text": "odin run exits 0 and prints 'handled missing file'", "check": {"type": "run", "stdout_contains": ["handled missing file"]}}
+      ]
+    },
+    {
+      "id": 18,
+      "area": "directives",
+      "prompt": "Write an Odin program that defines an enum and uses a #partial switch over the integers 1..9 to count evens and odds, printing exactly 'evens=4 odds=5'. Verify with `odin run`.",
+      "expected_output": "Program printing 'evens=4 odds=5' with a #partial switch",
+      "assertions": [
+        {"text": "Uses the #partial switch directive", "check": {"type": "source_contains", "pattern": "#partial"}},
+        {"text": "odin run exits 0 and prints 'evens=4 odds=5'", "check": {"type": "run", "stdout_contains": ["evens=4", "odds=5"]}}
+      ]
+    },
+    {
+      "id": 19,
+      "area": "odecl-integration",
+      "prompt": "First call the odin_decl tool with action='show', pkg='core:fmt', ident='printf' to look up the real signature. Then write an Odin program that calls printf with the correct argument shape and prints 'decl-demo'. Verify with `odin run`.",
+      "expected_output": "Program informed by an odecl declaration lookup",
+      "assertions": [
+        {"text": "The odin_decl tool was invoked during the run", "check": {"type": "transcript_contains", "pattern": "odin_decl"}},
+        {"text": "odin run exits 0 and prints 'decl-demo'", "check": {"type": "run", "stdout_contains": ["decl-demo"]}}
+      ]
+    },
+    {
+      "id": 20,
+      "area": "docs-integration",
+      "prompt": "Call the odin_lang_overview_find tool with query='struct' to consult the Odin language overview, then write a short notes.md in the outputs directory summarizing what the tool returned about structs. No Odin code is required.",
+      "expected_output": "notes.md summarizing docs-tool findings",
+      "assertions": [
+        {"text": "The docs overview tool was invoked during the run", "check": {"type": "transcript_contains", "pattern": "odin_lang_overview"}},
+        {"text": "At least one output file was produced", "check": {"type": "exists_output"}}
       ]
     }
   ]

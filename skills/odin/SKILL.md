@@ -10,4 +10,4 @@ description: "Meta router for the Odin language skills collection. Use whenever 
 - attributes/visibility/foreign → `odin-attributes`.
 - SDL3 → `odin-sdl3`.
 - `@(test)` tests → `odin-testing`.
-- Route each task to exactly one sub-skill below and consult it before writing code.
+- Route each task to the most relevant sub-skills below — one, or two for composite tasks (e.g. logging + memory) — and consult them before writing code.

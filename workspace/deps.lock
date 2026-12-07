@@ -1,0 +1,10 @@
+# odin-llm vendored dependency pins
+# Format: <name> <repo-url> <commit-sha> <pinned-date>
+# Managed as git submodules under vendor/. Update = re-clone/checkout + bump SHA here.
+skilled-labour           https://github.com/jwdevantier/skilled-labour.git           2ebe0158d245ab9b88a0b200f49b770b563fb246  2026-08-24
+odecl                    https://github.com/jwdevantier/odecl.git                    ac68703710b0f5337bbf69375d130838942e1c7b  2026-08-24
+pi.odin.lang.overview    https://github.com/jwdevantier/pi.odin.lang.overview.git    1c194edfd1009b998e301f19cafacbaf75b7e7be  2026-08-24
+
+# Not vendored (referenced by pattern only, no license file upstream):
+#   pi.odin.skills — https://github.com/jwdevantier/pi.odin.skills
+#   Its resources_discover pattern is subsumed by odin-llm's modular skills + install scripts.

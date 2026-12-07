@@ -1,30 +1,91 @@
 #!/usr/bin/env python3
 """Run one headless pi eval session; capture transcript.md, timing.json, metrics.json.
 
-Usage: run_eval.py --eval-dir <dir> --config <new_skill|old_skill> [--run N] [--timeout S]
+Benchmark configs (skill/tool exposure ladder):
+  A  bare compiler        : odin tool only, no skills
+  B  original skills      : odin tool + pre-change skill snapshot (git main), native discovery
+  C  improved skills      : odin tool + current skills/, native discovery
+  D  improved + loader    : odin tool + skilled-labour loader (compact prompt, load_skill)
+  E  full system          : odin + odin_decl + odin_docs + loader, improved skills
+
+Usage: run_eval.py --eval N [--config A-E] [--run K] [--timeout S]
+       [--pi PATH] [--provider NAME] [--model ID]
+
+Isolation: PI_CODING_AGENT_DIR=workspace/bench/agents/<config> (models.json copied from the
+user agent dir so provider registration and Qwen4 samplingParams are pinned identically);
+cwd = run dir so project context files and repo skills/ never leak into the session.
 """
+from __future__ import annotations
+
 import argparse
 import json
+import os
+import shutil
 import subprocess
 import sys
 import time
 from datetime import datetime, timezone
 from pathlib import Path
 
-PI_BIN = "/home/dosynk/.pi/agent/bin/pi"
+import harness_common as hc
+
+CONFIG_EXTENSIONS = {
+    "A": ["odin.ts"],
+    "B": ["odin.ts"],
+    "C": ["odin.ts"],
+    "D": ["odin.ts", "../vendor/skilled-labour/index.ts"],
+    "E": ["odin.ts", "odin-decl.ts", "odin-docs.ts", "../vendor/skilled-labour/index.ts"],
+}
+# Configs whose agent dir carries skills (native discovery or loader source).
+CONFIG_SKILLS = {"B": "main", "C": "repo", "D": "repo", "E": "repo"}
 
 
-def build_prompt(meta: dict, outputs_dir: Path) -> str:
+def snapshot_skills(config: str) -> None:
+    """Populate agents/<config>/skills from the git snapshot ('main') or repo working tree."""
+    ad = hc.agent_dir(config)
+    skills_dir = ad / "skills"
+    if skills_dir.exists():
+        shutil.rmtree(skills_dir)
+    skills_dir.mkdir(parents=True)
+    source = CONFIG_SKILLS[config]
+    if source == "main":
+        # Extract skills/ from the main branch (original pre-change snapshot).
+        tar = subprocess.run(
+            ["git", "-C", str(hc.REPO_ROOT), "archive", "main", "--", "skills"],
+            capture_output=True,
+        )
+        if tar.returncode != 0:
+            raise SystemExit(f"git archive main failed: {tar.stderr.decode()[:200]}")
+        proc = subprocess.run(["tar", "-x", "-C", str(ad)], input=tar.stdout)
+        if proc.returncode != 0:
+            raise SystemExit("tar extract failed")
+    else:
+        repo_skills = hc.REPO_ROOT / "skills"
+        for child in repo_skills.iterdir():
+            dst = skills_dir / child.name
+            if child.is_dir():
+                shutil.copytree(child, dst)
+            else:
+                shutil.copy2(child, dst)
+
+
+def build_prompt(meta: dict, outputs_dir: Path, config: str) -> str:
+    skills_note = ""
+    if config in CONFIG_SKILLS:
+        skills_note = (
+            "Odin language skills are available in this environment; consult the relevant "
+            "ones before writing code.\n"
+        )
     return (
-        "You are solving an Odin programming task. Odin language skills are available in "
-        "this environment; consult the relevant ones before writing code.\n\n"
-        f"Task: {meta['prompt']}\n\n"
+        "You are solving an Odin programming task.\n"
+        + skills_note
+        + f"\nTask: {meta['prompt']}\n\n"
         f"Save every file you create into: {outputs_dir}\n"
         f"The main source file must be {outputs_dir / 'main.odin'} (other files only if needed).\n\n"
         "Verification rules (the odin CLI takes a DIRECTORY argument, not a file):\n"
         f"- Programs: verify with `odin run {outputs_dir}`\n"
         f"- Test packages: verify with `odin test {outputs_dir}`\n"
-        "- Non-runnable/library files: verify with `odin check {outputs_dir}`\n"
+        f"- Non-runnable/library files: verify with `odin check {outputs_dir}`\n"
         "If verification fails, fix the code and re-verify until it passes.\n\n"
         "Finish by replying with a short summary: files created and the exact verification "
         "commands with their results."
@@ -109,36 +170,59 @@ def write_transcript(messages, prompt: str, out: Path) -> int:
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--eval-dir", required=True, type=Path)
-    ap.add_argument("--config", required=True, choices=["new_skill", "old_skill"])
+    ap.add_argument("--eval", type=int, required=True)
+    ap.add_argument("--config", required=True, choices=sorted(CONFIG_EXTENSIONS))
     ap.add_argument("--run", type=int, default=1)
     ap.add_argument("--timeout", type=int, default=900)
+    ap.add_argument("--pi", default=None)
+    ap.add_argument("--provider", default=hc.DEFAULT_PROVIDER)
+    ap.add_argument("--model", default=hc.DEFAULT_MODEL)
     args = ap.parse_args()
 
-    meta = json.loads((args.eval_dir / "eval_metadata.json").read_text())
-    args.eval_dir = args.eval_dir.resolve()
-    run_dir = args.eval_dir / args.config / f"run-{args.run}"
+    meta = hc.load_eval_meta(args.eval)
+    pi_bin = args.pi or hc.resolve_pi()
+
+    # Isolated agent dir + pinned models.json (provider registration + sampling).
+    ad = hc.agent_dir(args.config)
+    hc.agent_models_json(args.config)
+    if args.config in CONFIG_SKILLS:
+        snapshot_skills(args.config)
+
+    run_dir = hc.run_dir(args.eval, args.config, args.run)
     outputs = run_dir / "outputs"
     outputs.mkdir(parents=True, exist_ok=True)
     session_dir = run_dir / "session"
     session_dir.mkdir(parents=True, exist_ok=True)
 
-    prompt = build_prompt(meta, outputs)
+    prompt = build_prompt(meta, outputs, args.config)
     (run_dir / "prompt.txt").write_text(prompt, encoding="utf-8")
+
+    extensions_dir = hc.REPO_ROOT / "extensions"
+    ext_args: list[str] = []
+    for name in CONFIG_EXTENSIONS[args.config]:
+        ext_args += ["-e", str((extensions_dir / name).resolve())]
+
+    env = dict(os.environ)
+    env["PI_CODING_AGENT_DIR"] = str(ad)
 
     jsonl_path = run_dir / "transcript.jsonl"
     start = time.time()
     iso_start = datetime.now(timezone.utc).isoformat()
     timed_out = False
     rc = None
+    cmd = [
+        pi_bin, "-p", prompt,
+        "--mode", "json",
+        "--session-dir", str(session_dir),
+        "--provider", args.provider,
+        "--model", args.model,
+        "--thinking", "off",
+        *ext_args,
+    ]
+    (run_dir / "command.txt").write_text(" ".join(cmd) + "\n", encoding="utf-8")
     try:
         with open(jsonl_path, "wb") as f:
-            proc = subprocess.run(
-                [PI_BIN, "-p", prompt, "--mode", "json", "--session-dir", str(session_dir)],
-                stdout=f,
-                cwd=str(run_dir),
-                timeout=args.timeout,
-            )
+            proc = subprocess.run(cmd, stdout=f, stderr=f, cwd=str(run_dir), timeout=args.timeout, env=env)
         rc = proc.returncode
     except subprocess.TimeoutExpired:
         timed_out = True
@@ -153,6 +237,11 @@ def main():
     tool_calls = write_transcript(messages, prompt, run_dir / "transcript.md")
 
     timing = {
+        "config": args.config,
+        "eval_id": args.eval,
+        "run": args.run,
+        "provider": args.provider,
+        "model": args.model,
         "total_tokens": usage_total,
         "duration_ms": int(duration * 1000),
         "total_duration_seconds": round(duration, 1),
@@ -182,6 +271,7 @@ def main():
 
     print(json.dumps({
         "run_dir": str(run_dir),
+        "config": args.config,
         "rc": rc,
         "timed_out": timed_out,
         "tokens": usage_total,

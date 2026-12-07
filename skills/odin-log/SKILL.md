@@ -13,7 +13,7 @@ Loggers are created once; assign to `context.logger`; implicit calls use it.
 - `log.Log_Allocator` + `log.log_allocator_init(&alloc, .Debug)` → `context.allocator = log.log_allocator(&alloc)`.
 
 ## API
-- `log.info/log.warning/log.error/log.debug/log.fatal` — `args...` + `sep` (default " "); optional location arg.
+- Per-level procs `log.debug/info/warn/error/fatal` (+ format variants `debugf/infof/warnf/errorf/fatalf`) take `args...`; generic `log.log(level, args...)` / `log.logf(level, fmt, ...)`. Note: there is no `log.warning`.
 - Levels: `.Debug`/`.Info`/`.Warning`/`.Error`/`.Fatal`; `create_console_logger(lowest, opt, ...)`.
 - Options: level/date/time/short/long file path/line/procedure/terminal color.
 - `Context` optional `logger`; implicit usage in app.
