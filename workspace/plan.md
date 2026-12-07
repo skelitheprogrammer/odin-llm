@@ -40,3 +40,4 @@ Open (for future sessions):
 - Removed from disk (recoverable from the tarball): workspace/odin.ebnf (unrelated ODIN-L grammar, not Odin), workspace/skill-snapshot (outdated baseline), workspace/iteration-1 (eval logs).
 - Release commit set (20 files): skills/, extensions/odin.ts, install.sh, uninstall.sh, evals/, workspace/{plan.md, eval_tools/}, .gitignore. (prompt.md and eval-notes.md removed — eval-notes' unverified-anchor notes folded into the Open section above.)
 - Verified: fresh clone to /tmp contains all 20 release files; .pi/, prompt.md, eval-notes.md, iteration-1, skill-snapshot, odin.ebnf absent.
+- Published: private GitHub repo https://github.com/skelitheprogrammer/odin-llm; origin set, main pushed (tracking origin/main).
