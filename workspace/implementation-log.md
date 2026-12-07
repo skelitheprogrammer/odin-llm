@@ -50,3 +50,49 @@ Notes:
   pipes open, delaying `close` to 60 s) — not an extension bug; fixed by using `exec sleep`
   in the stub. Real `odin` invocations terminate cleanly.
 - Skill probes all compile clean (step 13 evidence).
+
+## Steps 15–18 — eval expansion, benchmark harness, measured subset
+
+Step 15: `evals/evals.json` expanded from 4 to 20 evals (areas: fmt, testing,
+directives, sdl3, attributes, log, math ×3, mem ×2, syntax, strings, os, errors,
+odecl-integration, docs-integration). Each eval carries machine-checkable
+`assertions` (compile/run/test/source_contains/source_regex/not_source_contains/
+stderr_contains/transcript_contains/exists_output/manual). `grade_eval.py` is now a
+generic engine (cached odin invocations; `--eval N` resolves dirs via
+`harness_common.py`). Eval 3 prompt corrected after fixtures revealed #shared_nil
+requires enum variants sharing `None = 0` (compiler-verified form).
+
+Step 16: `run_eval.py` generalized — `--config A|B|C|D|E` ladder:
+A bare compiler tool / B original skills (snapshot of `main`, verified to contain
+old `log.warning` text) / C improved skills native / D + skilled-labour loader /
+E + odin_decl + docs tools. Isolated agent dirs under `workspace/bench/agents/<cfg>`
+carry a copy of `~/.pi/agent/models.json` (provider + pinned Qwen4 sampling);
+cwd = run dir so repo skills/context never leak. pi binary discovered via
+PI_BIN/PATH/home fallback.
+
+Step 17: eval 1 × configs A–E smoke-ran end-to-end; all 5 passed grading (1.0).
+Loader demonstrably engaged: D and E transcripts show `load_skill` calls while
+B/C show native `read` of skill files. One harness bug fixed (uninterpolated
+`{outputs_dir}` on the check-verification line).
+
+Step 18 — measured results (verbatim, provider rustingstrata, model
+Qwen4-35B-A3B-GSQ-RCO-IQ2_S, thinking off, single run per cell, n=1):
+
+| cell | tokens | duration s | tool calls | pass_rate | files |
+|------|--------|-----------|------------|-----------|-------|
+| eval 1 × A | 6225 | 66.8 | 12 | 1.0 | main.odin |
+| eval 1 × B | 6751 | 29.7 | 6 | 1.0 | main.odin |
+| eval 1 × C | 6564 | 26.5 | 5 | 1.0 | main.odin |
+| eval 1 × D | 5668 | 18.5 | 4 | 1.0 | main.odin |
+| eval 1 × E | 8607 | 49.5 | 8 | 1.0 | main.odin |
+| eval 19 × E (odin_decl lookup) | 7224 | 32.9 | 6 | 1.0 | main.odin |
+| eval 20 × E (docs find) | 12085 | 48.8 | 6 | 1.0 | main.odin, notes.md |
+
+Tool composition observed: D/E used `load_skill` (compact loader path); B/C read
+skill files directly (native path); eval 19 transcript shows `odin_decl show`;
+eval 20 transcript shows `odin_lang_overview_*` then wrote notes.md.
+
+Caveats: n=1 per cell — CPU inference variance dominates (A took 66.8 s vs D
+18.5 s on the same task); single-run deltas (e.g., E > D tokens) are noise, not
+evidence. Raw JSONL streams, transcripts, timing.json and grading.json preserved
+under gitignored workspace/bench/runs/.
