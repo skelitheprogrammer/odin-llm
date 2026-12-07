@@ -36,5 +36,5 @@ Open (for future sessions):
 - Rebuilt git from scratch on branch `main`; prior history backed up to /home/dosynk/odin-llm-git-backup.tar.gz (restore point, 1208 entries).
 - .gitignore excludes dev/local cruft: .pi/ (pi tooling + vendored node_modules), __pycache__/*.pyc, build artifacts, .DS_Store.
 - Removed from disk (recoverable from the tarball): workspace/odin.ebnf (unrelated ODIN-L grammar, not Odin), workspace/skill-snapshot (outdated baseline), workspace/iteration-1 (eval logs).
-- Release commit set (22 files): skills/, extensions/odin.ts, install.sh, uninstall.sh, prompt.md, evals/, workspace/{plan.md, eval-notes.md, eval_tools/}, .gitignore.
+- Release commit set (21 files): skills/, extensions/odin.ts, install.sh, uninstall.sh, evals/, workspace/{plan.md, eval-notes.md, eval_tools/}, .gitignore. (prompt.md — the internal dev brief — removed from the release.)
 - Verified: fresh clone to /tmp contains all 22 release files; .pi/, iteration-1, skill-snapshot, odin.ebnf absent.
