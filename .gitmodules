@@ -1,0 +1,9 @@
+[submodule "vendor/skilled-labour"]
+	path = vendor/skilled-labour
+	url = https://github.com/jwdevantier/skilled-labour.git
+[submodule "vendor/odecl"]
+	path = vendor/odecl
+	url = https://github.com/jwdevantier/odecl.git
+[submodule "vendor/pi.odin.lang.overview"]
+	path = vendor/pi.odin.lang.overview
+	url = https://github.com/jwdevantier/pi.odin.lang.overview.git
