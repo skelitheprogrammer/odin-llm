@@ -1,0 +1,23 @@
+# Vendored dependencies (reproducible from manifests)
+node_modules/
+
+# Local pi tooling / environment — user-specific, references global extensions
+# by absolute path; not part of the skill-collection release.
+.pi/
+
+# Heavy eval artifacts and outdated baseline — reproducible, not needed to modify
+workspace/iteration-1/
+workspace/skill-snapshot/
+
+# GBNF grammar conversion — judged not needed (see workspace/plan.md)
+workspace/odin.ebnf
+
+# Python caches (eval_tools)
+__pycache__/
+*.pyc
+
+# Build artifacts
+main
+
+# OS cruft
+.DS_Store

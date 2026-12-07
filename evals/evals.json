@@ -1,0 +1,50 @@
+{
+  "skill_name": "odin",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Write a tiny Odin program that prints the first 10 primes using core:fmt",
+      "expected_output": "Working .odin program that prints 2 3 5 7 11 13 17 19 23 29",
+      "files": [],
+      "expectations": [
+        "Program output contains the first 10 primes (2, 3, 5, 7, 11, 13, 17, 19, 23, 29) in order",
+        "The program compiles and runs successfully (odin run exits 0)",
+        "The program uses core:fmt for output"
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "Write a test using @(test) and ^testing.T for a helper function in the same package",
+      "expected_output": "Valid Odin test package runnable with odin test",
+      "files": [],
+      "expectations": [
+        "The test procedure is annotated with @(test)",
+        "The test procedure takes exactly one ^testing.T parameter",
+        "A helper procedure exists in the package and is called by the test",
+        "odin test on the package passes (exit 0)"
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "Write an Odin union type with shared-nil semantics: assigning nil to the union must yield a nil value in every variant. Verify the file compiles.",
+      "expected_output": "Compiling .odin file using union #shared_nil with nil values in every variant",
+      "files": [],
+      "expectations": [
+        "The generated file compiles (odin check exits 0)",
+        "The union declaration uses the #shared_nil tag",
+        "Every union variant has a nil value (required for #shared_nil)"
+      ]
+    },
+    {
+      "id": 4,
+      "prompt": "Write an Odin program that binds to SDL3 via a foreign import and calls SDL_Init, using a C calling convention and a link prefix. Verify it compiles.",
+      "expected_output": "Compiling .odin file with foreign import + foreign lib block using C calling convention and SDL_ link prefix",
+      "files": [],
+      "expectations": [
+        "The generated file compiles (odin check exits 0)",
+        "The SDL3 library is declared with foreign import",
+        "The foreign block uses @(default_calling_convention=\"c\") and @(link_prefix=\"SDL_\")"
+      ]
+    }
+  ]
+}
