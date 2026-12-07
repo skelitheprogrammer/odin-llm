@@ -23,7 +23,7 @@ Odin's model is data-oriented: structs + arrays, no inheritance. Optimizing = ch
 - Avoid `core:log` in hot paths: print a no-op or buffered line.
 
 ## Speed/per-object
-- `#force_inline`/inline procs in hot paths; `intrinsics` builtins (`must`).
+- `@force_inline` for tiny hot procs — verified present in stdlib (`#force_inline` annotations throughout `core`).
 - Arena for many short-lived allocations; init code outside the loop.
 - Keep scalars/pointers tight; avoid `_` allocator distinctions.
 - Test with `odin check`/profile; benchmark explicitly.

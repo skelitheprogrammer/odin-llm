@@ -9,6 +9,6 @@ Full arithmetic library with `f16`-sized variants (`log_f16`, `exp_f16`, `ldexp_
 ## API anchors (verify on pkg.odin-lang.org before shape)
 - `sqrt`, `sin`, `cos`, `tan`, `asin`, `atan`, `pow`, `abs`, `floor`, `ceil`, `round`, `max`/`min`, `fmuladd`, `sign`.
 - Log/exp: `log(x, base)` takes an explicit base; `ln(x)` natural log; `log2`, `log10`, `log1p`; `exp`, `ldexp`, `frexp`; f16/f32/f64 variants with `_le`/`_be` endian forms.
-- Random: `core:math/rand` — `rand.default_random_generator()` lazily initialized; `rand.create(seed)` for deterministic seeds (u64 or bytes); crypto-level generators via `core:crypto` (`crypto.random_generator()`).
-- Big: `core:math/big` — `big.Int`/`Rat` (rational), combinatorics (binomial/choose/factorial), primes, radix; `big.add`/`sub`/… handle sign.
-- Arithmatic on `f16`/`f64`/ints; no Java `pow(base,exp)` ergonomics; `binomial` is int-only.
+- Random: `core:math/rand` — `rand.create(u64(seed))` / `rand.create_bytes(seed)` give a deterministic `Default_Random_State`; `rand.default_random_generator()` is context-seeded; `rand.xoshiro256_random_generator()` / `rand.pcg_random_generator(&state)` accept optional explicit state; draw with `rand.float64_uniform(lo, hi)` / `rand.float32_range(lo, hi, gen)`. Crypto-level generators via `core:crypto` (`crypto.random_generator()`).
+- Big: `core:math/big` — declare zero-valued `x: big.Int`, set via `big.set(&x, 123)`, operate via `big.add(&z, &x, &y) -> err`, free via `defer big.destroy(&x)`; `big.Rat` for rationals (`rat_set_f64` etc.).
+- Arithmetic on `f16` via conversion: `math.log_f16(f16(3), f16(2))`, `math.exp_f16`, `math.frexp_f16`; `frexp` returns `(mantissa, exponent)` — handle both results.

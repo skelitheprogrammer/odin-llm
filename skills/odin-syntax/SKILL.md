@@ -31,9 +31,9 @@ Odin is a statically-typed, data-oriented language (compiled; not interpreted). 
 - Branch statements: `or_return`, `or_break`, `or_continue` with `! ok { ... }`.
 
 ## Structs, procs, methods
-- Structs declare by `name :: struct { ... }` (not keywords). Methods: `proc(s: MyStruct, ...)`; a proc assigned as `type proc` fields.
-- Methods with `contextless` procs (no context args) can be reused in hot code.
-- `base:intrinsics` builtins (e.g. `@force_inline`) and `_` placeholders.
+- Structs declare by `name :: struct { ... }` (not keywords). There is **no receiver-method syntax** in this Odin build: methods are ordinary procs with the receiver first (`length :: proc(p: Point) -> f32`), or a proc stored as a struct field for dispatch (`f: proc(p: ^T) -> int`).
+- Hot code: `proc "contextless" ()` drops context args (no allocator/logger); `@(init)` runs at init; `@force_inline` forces eager inlining.
+- `_` placeholders absorb unwanted results (`_ = proc()`).
 
 ## Containers
 - `[n]T` static arrays; `[]T` / dynamic arrays (`[dynamic]T`) with `make`, `delete`, `len`, `cap`; `map[K]V` with `len`/`cap`/`reserve`/`clear`/`shrink`; `[dynamic]T` needs `delete`. Maps are dynamic (need `delete`).

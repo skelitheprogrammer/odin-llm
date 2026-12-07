@@ -9,10 +9,11 @@ Formatted output. Verbs are derived from C but simpler; Python-like syntax works
 ## Procedures
 - `fmt.printf(format, args...)` — print to stdout, default newline handling is `printf`.
 - `fmt.printfln(...)` / `append`-style `print` (no newline; print between values).
-- `fmt.aprintf(fmt, args..., allocator:=context.allocator, newline := false) -> string` — allocates a string; `aprintfln` with newline.
+- `fmt.aprintf(fmt, args..., allocator := context.allocator, newline := false) -> string` — caller frees via `mem.delete_string`; `aprintfln` appends a newline.
 - `fmt.bprintf(buf: []byte, fmt, args..., newline := false) -> string` — fills supplied buffer; `bprintfln` for newline.
-- `fmt.caprintf/caprintfln` — cstring result (caller must `free`).
-- `fmt.sbprintf(&buf, format, args...)` — `strings.Builder`; `wprintfln` — io.Writer.
+- `fmt.caprint/caprintfln/caprintf/caprintfln -> cstring` — caller frees via `mem.delete_cstring`.
+- `fmt.sbprintf(&sb, format, args...)` builds into `^strings.Builder`.
+- `fmt.wprintf/wprintfln(w: io.Writer, ...)` — note `io.Writer` is the `Stream` struct; for `^os.File` use `fmt.fprintf/fprintfln(f, ...)`.
 
 ## Verbs
 General: `%v`, `%#v` (expanded), `%w`/`%T` (odin syntax), `%%`, `{{`/`}}`.
