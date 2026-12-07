@@ -124,32 +124,32 @@ gitignored paths (`.build/`, cache under `workspace/`) to avoid pollution.
 
 ### Phase A — Vendoring & infrastructure
 - [x] Create feature branch `feat/qwen4-odin-env` from `main`; all subsequent commits on it
-- [ ] `git submodule add` skilled-labour, odecl, pi.odin.lang.overview at pinned commits; record SHAs in `workspace/deps.lock`; commit `.gitmodules` on the feature branch (no push)
-- [ ] Update `.gitignore` for `.build/`, docs cache, bench run outputs
-- [ ] `npm ci` in `vendor/pi.odin.lang.overview` (document offline fallback)
-- [ ] Build odecl: `odin build vendor/odecl -out:.build/odecl`; smoke-test `ls`, `show core:fmt`, `apropos`
-- [ ] Rewrite `install.sh` (script-location repo root, idempotent, symlink-ownership checks, submodule init, odecl build, docs convert, loader wiring)
-- [ ] Rewrite `uninstall.sh` (ownership-checked removal, artifact cleanup, optional `--remove-deps`)
-- [ ] Verify: dry-run install/uninstall in temp HOME; `bash -n`; confirm pre-existing skill dirs survive
+- [x] `git submodule add` skilled-labour, odecl, pi.odin.lang.overview at pinned commits; record SHAs in `workspace/deps.lock`; commit `.gitmodules` on the feature branch (no push)
+- [x] Update `.gitignore` for `.build/`, docs cache, bench run outputs
+- [x] `npm ci` in `vendor/pi.odin.lang.overview` (document offline fallback)
+- [x] Build odecl: `odin build vendor/odecl -out:.build/odecl`; smoke-test `ls`, `show core:fmt`, `apropos`
+- [x] Rewrite `install.sh` (script-location repo root, idempotent, symlink-ownership checks, submodule init, odecl build, docs convert, loader wiring)
+- [x] Rewrite `uninstall.sh` (ownership-checked removal, artifact cleanup, optional `--remove-deps`)
+- [x] Verify: dry-run install/uninstall in temp HOME; `bash -n`; confirm pre-existing skill dirs survive
 
 ### Phase B — Extensions & skills
-- [ ] `extensions/odin.ts`: timeouts, cancellation/kill, exit-code + duration reporting, output caps, missing-binary error
-- [ ] `extensions/odin-decl.ts`: expose odecl `ls/show/apropos` to the model
-- [ ] Docs integration: convert Overview → cached Markdown; wire `_toc/_section/_find`; stale/failed-refresh handling; offline cache read
-- [ ] Skill loader: adapt `vendor/skilled-labour/index.ts`; verify coexistence with native Pi skill discovery on pi 1.8.0
-- [ ] Skills: compile-verify all API anchors against `/usr/lib/odin`; fix anchors; composite routing in router skill; fill coverage gaps
-- [ ] Verify: headless `pi --mode json` smoke tests for each extension tool incl. timeout path; skill probes compile clean
+- [x] `extensions/odin.ts`: timeouts, cancellation/kill, exit-code + duration reporting, output caps, missing-binary error
+- [x] `extensions/odin-decl.ts`: expose odecl `ls/show/apropos` to the model
+- [x] Docs integration: convert Overview → cached Markdown; wire `_toc/_section/_find`; stale/failed-refresh handling; offline cache read
+- [x] Skill loader: adapt `vendor/skilled-labour/index.ts`; verify coexistence with native Pi skill discovery on pi 1.8.0
+- [x] Skills: compile-verify all API anchors against `/usr/lib/odin`; fix anchors; composite routing in router skill; fill coverage gaps
+- [x] Verify: headless `pi --mode json` smoke tests for each extension tool incl. timeout path; skill probes compile clean
 
 ### Phase C — Evaluation & benchmark
-- [ ] Expand evals to ~20 areas with grader-compatible `eval_metadata.json`; generic grader
-- [ ] Generalize `run_eval.py`: `--config A–E` via isolated agent dirs, `--model rustingstrata/Qwen4-35B-A3B-GSQ-RCO-IQ2_S`, pinned sampling, metrics/timing
-- [ ] Smoke-run 1 eval × 5 configs; fix harness issues
-- [ ] Run representative measured subset; record real results (tokens, elapsed, tool calls, pass/fail)
-- [ ] Document full-matrix run command; note IQ2_S quant vs task's GGUF naming
+- [x] Expand evals to ~20 areas with grader-compatible `eval_metadata.json`; generic grader
+- [x] Generalize `run_eval.py`: `--config A–E` via isolated agent dirs, `--model rustingstrata/Qwen4-35B-A3B-GSQ-RCO-IQ2_S`, pinned sampling, metrics/timing
+- [x] Smoke-run 1 eval × 5 configs; fix harness issues
+- [x] Run representative measured subset; record real results (tokens, elapsed, tool calls, pass/fail)
+- [x] Document full-matrix run command; note IQ2_S quant vs task's GGUF naming
 
 ### Phase D — Docs & reporting
-- [ ] Update `README.md` (install, loader, docs, odecl, benchmark usage; attributions + license notes)
-- [ ] Sync `workspace/plan.md`; maintain `workspace/implementation-log.md` per task
+- [x] Update `README.md` (install, loader, docs, odecl, benchmark usage; attributions + license notes)
+- [x] Sync `workspace/plan.md`; maintain `workspace/implementation-log.md` per task
 - [ ] Write `workspace/implementation-report.md` (16 required sections + concise summary)
 - [ ] Final verification sweep: re-run available tests; confirm feature-branch status clean
 - [ ] Merge `feat/qwen4-odin-env` into `main` locally (no push); confirm `main` status clean
