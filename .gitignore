@@ -5,13 +5,6 @@ node_modules/
 # by absolute path; not part of the skill-collection release.
 .pi/
 
-# Heavy eval artifacts and outdated baseline — reproducible, not needed to modify
-workspace/iteration-1/
-workspace/skill-snapshot/
-
-# GBNF grammar conversion — judged not needed (see workspace/plan.md)
-workspace/odin.ebnf
-
 # Python caches (eval_tools)
 __pycache__/
 *.pyc
