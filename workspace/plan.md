@@ -46,7 +46,7 @@ Open (for future sessions):
 
 ## Qwen4 env buildout (Phases A–D) - 2026-12-09
 - Feature branch `feat/qwen4-odin-env` cut from main; commits only on branch; local merge to main at the end (no push).
-- Phase A: literal git submodules vendor/{skilled-labour,odecl,pi.odin.lang-overview} pinned in workspace/deps.lock; .gitignore extended (.build/, docs cache, bench runs); npm ci in lang-overview submodule; odecl built to .build/odecl and smoke-tested; install.sh/uninstall.sh rewritten (idempotent, ownership-checked, PI_CODING_AGENT_DIR-aware); temp-HOME dry runs verified.
+- Phase A: literal git submodules vendor/{skilled-labour,odecl,pi.odin.lang.overview} pinned in workspace/deps.lock; .gitignore extended (.build/, docs cache, bench runs); npm ci in lang-overview submodule; odecl built to .build/odecl and smoke-tested; install.sh/uninstall.sh rewritten (idempotent, ownership-checked, PI_CODING_AGENT_DIR-aware); temp-HOME dry runs verified.
 - Phase B: extensions/odin.ts timeouts+cancellation+SIGTERM→SIGKILL+output caps; extensions/odin-decl.ts (ls/show/apropos via odecl); extensions/odin-docs.ts (overview TOC/section/find, /odin-fetch-overview); skill loader wired from vendor/skilled-labour; all skill API anchors compiler-verified with probes in workspace/anchor-probes/; headless smoke tests incl. timeout + missing-cache paths (step 14).
 - Phase C: evals expanded to 20 machine-checkable areas; generic grader engine; run_eval.py config ladder A–E with isolated agent dirs + pinned models.json; measured subset recorded verbatim (eval 1 × A–E, evals 19/20 × E); BENCH.md documents full matrix + IQ2_S naming caveat.
 - Phase D: README.md written (attributions/licenses; no invented license for odin-llm itself); implementation-report.md with 16 sections.

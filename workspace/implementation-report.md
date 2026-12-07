@@ -142,7 +142,7 @@ deltas are noise — CPU variance dominates (A 66.8 s vs D 18.5 s on the same ta
 ## 14. Installation and usage instructions
 
 ```sh
-git submodule update --init vendor/skilled-labour vendor/odecl vendor/pi.odin.lang-overview
+git submodule update --init vendor/skilled-labour vendor/odecl vendor/pi.odin.lang.overview
 ./install.sh          # network needed once (npm ci + docs fetch); idempotent
 # restart pi (see §15); /odin-fetch-overview if the docs cache is missing
 cd workspace/eval_tools && python3 run_eval.py --eval 1 --config E --run 1

@@ -46,7 +46,7 @@ All vendored code is a literal git submodule under `vendor/`, pinned in `workspa
 |------|---------|-------------|
 | [skilled-labour](https://github.com/jwdevantier/skilled-labour.git) | BSD-2-Clause (license file preserved) | `vendor/skilled-labour` — skill-loader extension |
 | [odecl](https://github.com/jwdevantier/odecl.git) | BSD-3-Clause/BSD-2-Clause SPDX (`LICENSES/` preserved) | `vendor/odecl` — declaration lookup binary |
-| [pi.odin.lang.overview](https://github.com/jwdevantier/pi.odin.lang.overview.git) | **No LICENSE file upstream** | `vendor/pi.odin.lang-overview` — overview conversion + TOC tool. Attribution retained in its README; treat usage as unlicensed pending upstream clarification. |
+| [pi.odin.lang.overview](https://github.com/jwdevantier/pi.odin.lang.overview.git) | **No LICENSE file upstream** | `vendor/pi.odin.lang.overview` — overview conversion + TOC tool. Attribution retained in its README; treat usage as unlicensed pending upstream clarification. |
 
 `pi.odin.skills` is deliberately **not** vendored (no license upstream); its discovery pattern is subsumed by this repo's modular skills + install scripts.
 
