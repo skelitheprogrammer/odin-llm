@@ -96,3 +96,17 @@ Caveats: n=1 per cell — CPU inference variance dominates (A took 66.8 s vs D
 18.5 s on the same task); single-run deltas (e.g., E > D tokens) are noise, not
 evidence. Raw JSONL streams, transcripts, timing.json and grading.json preserved
 under gitignored workspace/bench/runs/.
+
+## Steps 19–21 — bench docs, README, plan sync
+
+Step 19: `workspace/eval_tools/BENCH.md` — single-cell command, full-matrix loop
+(20 × 5 configs), budget estimate, caveats: IQ2_S quant vs brief's GGUF naming,
+n=1 noise, evals 19–20 only meaningful in configs D/E, never fabricate numbers.
+
+Step 20: `README.md` created — components table, setup, model pinning, eval usage,
+dependency attribution table (skilled-labour BSD-2-Clause, odecl BSD-3/2 SPDX,
+lang-overview NO upstream LICENSE — flagged), pi.odin.skills intentionally not
+vendored. No license invented for odin-llm itself.
+
+Step 21: `workspace/plan.md` synced — resolved "Open" items (anchors verified,
+evals rebuilt), added Phase A–D buildout section dated 2026-12-09.
