@@ -85,7 +85,7 @@ def build_prompt(meta: dict, outputs_dir: Path, config: str) -> str:
         "Verification rules (the odin CLI takes a DIRECTORY argument, not a file):\n"
         f"- Programs: verify with `odin run {outputs_dir}`\n"
         f"- Test packages: verify with `odin test {outputs_dir}`\n"
-        "- Non-runnable/library files: verify with `odin check {outputs_dir}`\n"
+        f"- Non-runnable/library files: verify with `odin check {outputs_dir}`\n"
         "If verification fails, fix the code and re-verify until it passes.\n\n"
         "Finish by replying with a short summary: files created and the exact verification "
         "commands with their results."
